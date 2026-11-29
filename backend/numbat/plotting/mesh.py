@@ -273,13 +273,23 @@ def _save_msh_plot(
     plt.close(figure)
 
 
+def _read_msh_in_um(
+    msh_loc_out: Path | str, msh_name: str, domain_x_nm: float
+) -> tuple[np.ndarray, list[tuple[tuple[int, int, int], int]], set[tuple[int, int]]]:
+    """Read a Gmsh mesh and convert its coordinates from units of domain_x to micrometres."""
+    return read_msh2_mesh(Path(msh_loc_out) / f"{msh_name}.msh", domain_x_nm=domain_x_nm)
+
+
 def plot_msh_wireframe(
-    msh_loc_out: Path | str, msh_name: str, outpref: str
+    msh_loc_out: Path | str, msh_name: str, outpref: str, domain_x_nm: float
 ) -> str:
-    """Create a deterministic wireframe PNG from a Gmsh 2.2 mesh file."""
+    """Create a deterministic wireframe PNG from a Gmsh 2.2 mesh file.
+
+    ``domain_x_nm`` is the physical domain width in nm; axes are in micrometres.
+    """
     output_png = (Path.cwd() / outpref).with_name(f"{outpref}-wireframe.png")
-    coordinates, triangles, line_elements = read_msh2_mesh(
-        Path(msh_loc_out) / f"{msh_name}.msh"
+    coordinates, triangles, line_elements = _read_msh_in_um(
+        msh_loc_out, msh_name, domain_x_nm
     )
     exterior_edges, interior_edges = _wireframe_edges(triangles, line_elements)
     _save_msh_plot(
@@ -291,11 +301,16 @@ def plot_msh_wireframe(
     return str(output_png)
 
 
-def plot_msh_mesh(msh_loc_out: Path | str, msh_name: str, outpref: str) -> str:
-    """Create a deterministic triangular-mesh PNG from a Gmsh 2.2 mesh file."""
+def plot_msh_mesh(
+    msh_loc_out: Path | str, msh_name: str, outpref: str, domain_x_nm: float
+) -> str:
+    """Create a deterministic triangular-mesh PNG from a Gmsh 2.2 mesh file.
+
+    ``domain_x_nm`` is the physical domain width in nm; axes are in micrometres.
+    """
     output_png = (Path.cwd() / outpref).with_name(f"{outpref}-mesh_nodes.png")
-    coordinates, triangles, line_elements = read_msh2_mesh(
-        Path(msh_loc_out) / f"{msh_name}.msh"
+    coordinates, triangles, line_elements = _read_msh_in_um(
+        msh_loc_out, msh_name, domain_x_nm
     )
     exterior_edges, interior_edges = _wireframe_edges(triangles, line_elements)
     _save_msh_plot(output_png, coordinates, exterior_edges, interior_edges, triangles)
@@ -309,6 +324,8 @@ def plot_mesh(
     outpref: str,
     combo_plot: bool = True,
     keep_singles: bool = False,
+    *,
+    domain_x_nm: float,
 ) -> Tuple[str, str, str]:
     """Visualise mesh with gmsh and save to a file.
 
@@ -317,6 +334,7 @@ def plot_mesh(
         msh_loc_out: Output directory for generated files.
         msh_name: Base name of the mesh file.
         outpref: Output prefix for the plot files.
+        domain_x_nm: Physical domain width in nm, used to scale the normalised mesh to micrometres.
         combo_plot: If True, create a combined plot of wireframe and mesh.
         keep_singles: If True, keep the single plots when a combo is made.
 
@@ -327,8 +345,8 @@ def plot_mesh(
     # Writes final png file to user directory
 
     # Render from the mesh in Python to avoid FLTK/OpenGL-dependent Gmsh screenshots.
-    fout_wire = plot_msh_wireframe(msh_loc_out, msh_name, outpref)
-    fout_mesh = plot_msh_mesh(msh_loc_out, msh_name, outpref)
+    fout_wire = plot_msh_wireframe(msh_loc_out, msh_name, outpref, domain_x_nm)
+    fout_mesh = plot_msh_mesh(msh_loc_out, msh_name, outpref, domain_x_nm)
 
     # join them
     fout_join = ""

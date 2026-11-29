@@ -14,6 +14,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
+from numbat.nbtypes import SI_nm, SI_um
 from numbat.reporting import nbprint
 
 import numpy as np
@@ -26,10 +27,14 @@ class MailData:
        any scaling or removal of points by NumBAT.
 
        This doesn't have all the connectivity info that is understood by FemMesh
+
+       Coordinates are normalised to the domain width. If domain_x_nm (the physical domain
+       width in nm) is given, v_x and v_y are returned in micrometres instead.
     '''
 
-    def __init__(self, mesh_mail_fname):
+    def __init__(self, mesh_mail_fname, domain_x_nm=None):
 
+        self._um_per_unit = 1.0 if domain_x_nm is None else domain_x_nm * SI_nm / SI_um
 
         # read in first line giving number of msh points and elements
         with open(mesh_mail_fname) as f:
@@ -93,8 +98,8 @@ class MailData:
         secoff=1  # line offset in .mail file
         for i in range(npts):
             toks = lines[secoff+i].split()
-            self.v_x[i] = float(toks[1])
-            self.v_y[i] = float(toks[2])
+            self.v_x[i] = float(toks[1]) * self._um_per_unit
+            self.v_y[i] = float(toks[2]) * self._um_per_unit
             self.v_node_physindex[i] = int(toks[3])
 
         secoff+=npts

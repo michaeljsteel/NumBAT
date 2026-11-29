@@ -286,7 +286,8 @@ class Structure:
         If combo_plot==False, wire frame and mesh node plots are stored in separate files."""
 
         return pltgmsh.plot_mesh(self.msh_location_in, self.msh_location_out,
-                          self.msh_name, outpref, combo_plot, keep_singles)
+                          self.msh_name, outpref, combo_plot, keep_singles,
+                          domain_x_nm=self.domain_x)
 
     def check_mesh(self):
         """Visualise geometry and mesh with gmsh."""

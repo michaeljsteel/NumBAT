@@ -623,7 +623,7 @@ class FemMesh:
         # (MJS: Not sure about the counting from 1, possibly needed for fortran?)
 
         self.mesh_mail_fname = wguide.mesh_mail_fname
-        mesh = mail.MailData(wguide.mesh_mail_fname)
+        mesh = mail.MailData(wguide.mesh_mail_fname, domain_x_nm=wguide.domain_x)
 
         # mesh = wguide.get_mail_mesh_data()
 
@@ -636,10 +636,9 @@ class FemMesh:
         self.element_node_connectivity = mesh.v_elts[:, :6].T
         self.node_coordinates = np.zeros([2, self.num_nodes])
 
-        # Messy: Mail file does not include the domain scaling which is in nm, not microns
-        # Everything including yvalues is scaled by domain_x, not domain_y
-        self.node_coordinates[0, :] = mesh.v_x * wguide.domain_x * 0.001
-        self.node_coordinates[1, :] = (mesh.v_y * wguide.domain_x * 0.001)
+        # MailData already returns micrometres (both axes are scaled by domain_x, not domain_y)
+        self.node_coordinates[0, :] = mesh.v_x
+        self.node_coordinates[1, :] = mesh.v_y
 
         self._extents = [
             np.min(self.node_coordinates[0, :]),

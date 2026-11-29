@@ -4,9 +4,18 @@ from pathlib import Path
 
 import numpy as np
 
+from numbat.nbtypes import SI_nm, SI_um
 
-def read_msh2_mesh(mesh_path: Path) -> tuple[np.ndarray, list[tuple[tuple[int, int, int], int]], set[tuple[int, int]]]:
-    """Read nodes, triangular elements, and line elements from a Gmsh 2.2 mesh."""
+
+def read_msh2_mesh(
+    mesh_path: Path, domain_x_nm: float | None = None
+) -> tuple[np.ndarray, list[tuple[tuple[int, int, int], int]], set[tuple[int, int]]]:
+    """Read nodes, triangular elements, and line elements from a Gmsh 2.2 mesh.
+
+    Template meshes are normalised so the domain is one unit wide. If ``domain_x_nm`` (the
+    physical domain width in nm) is given, node coordinates are returned in micrometres;
+    otherwise they are returned as stored in the file.
+    """
     lines = mesh_path.read_text().splitlines()
     node_coordinates = {}
     triangles = []
@@ -43,6 +52,8 @@ def read_msh2_mesh(mesh_path: Path) -> tuple[np.ndarray, list[tuple[tuple[int, i
     ordered_node_ids = sorted(node_coordinates)
     node_id_to_index = {node_id: index for index, node_id in enumerate(ordered_node_ids)}
     coordinates = np.array([node_coordinates[node_id] for node_id in ordered_node_ids])
+    if domain_x_nm is not None:
+        coordinates = coordinates * (domain_x_nm * SI_nm / SI_um)
     indexed_triangles = [
         (tuple(node_id_to_index[node_id] for node_id in node_ids), physical_id)
         for node_ids, physical_id in triangles
