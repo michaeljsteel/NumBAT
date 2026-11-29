@@ -280,14 +280,18 @@ class Structure:
 
         pltgmsh.plot_mail_mesh(self.mesh_mail_fname, outpref)
 
-    def plot_mesh(self, outpref, combo_plot=True, keep_singles=False):
+    def plot_mesh(
+        self, outpref, combo_plot=True, keep_singles=False, aspect: float | str = 1.0
+    ):
         """Visualise mesh with gmsh and save to a file.
 
-        If combo_plot==False, wire frame and mesh node plots are stored in separate files."""
+        If combo_plot==False, wire frame and mesh node plots are stored in separate files.
+
+        ``aspect`` sets the y-to-x unit ratio; 1 gives equal units on both axes."""
 
         return pltgmsh.plot_mesh(self.msh_location_in, self.msh_location_out,
                           self.msh_name, outpref, combo_plot, keep_singles,
-                          domain_x_nm=self.domain_x)
+                          domain_x_nm=self.domain_x, aspect=aspect)
 
     def check_mesh(self):
         """Visualise geometry and mesh with gmsh."""
