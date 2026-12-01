@@ -68,6 +68,12 @@
             "inc_shape": "triangular",
             "active": 1
         },
+        {
+            "module": "numbat.mesh.builtin",
+            "wg_class": "VerticalIsoscelesTriangle",
+            "inc_shape": "vertical_isosceles_triangle",
+            "active": 1
+        },
 
 
         {

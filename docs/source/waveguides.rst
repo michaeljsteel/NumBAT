@@ -92,11 +92,19 @@ for developing new structure files.
 Structure translation
 ^^^^^^^^^^^^^^^^^^^^^
 
-The optional ``translation=(x, y)`` argument to ``make_structure`` moves the
-generated geometry by the given amounts in nanometres. Positive values move
+The optional ``xy_translation=(x, y)`` argument to ``make_structure`` moves the
+generated geometry by the given amounts in nanometres. Alternatively, use the
+scalar arguments ``x_translation`` and/or ``y_translation``. Do not combine
+``xy_translation`` with either scalar argument. Positive values move
 points in the corresponding positive coordinate direction. The default is
 ``(0, 0)``; the same translated mesh is used for electromagnetic and acoustic
 calculations.
+
+The ``vertical_isosceles_triangle`` geometry takes ``base_width`` and
+``peak_height`` and generates a mesh mirrored about ``x=0``. It accepts
+``y_translation`` only; horizontal translations and ``xy_translation`` are
+not accepted. The existing ``triangular`` geometry remains available for
+arbitrary peak offsets and does not enforce mesh symmetry.
 
 .. warning::
 

@@ -183,7 +183,7 @@ class Triangular(UserGeometryBase):
         LINEWIDTH = styles['linewidth']
 
         wid = self.get_param("base_width") * nmtoum
-        xoff = self.get_param("peak_xoff") * nmtoum
+        xoff = self._peak_xoff() * nmtoum
         hgt = self.get_param("peak_height") * nmtoum
         vertices = np.array(
             [[-wid / 2, -hgt / 2], [-wid / 2 + xoff, hgt / 2], [wid / 2, -hgt / 2]]
@@ -195,3 +195,36 @@ class Triangular(UserGeometryBase):
                 vertices, facecolor=None, fill=False, edgecolor=EDGE_COLOR, linewidth=LINEWIDTH
             )
         )
+
+    def _peak_xoff(self):
+        return self.get_param("peak_xoff")
+
+
+class VerticalIsoscelesTriangle(Triangular):
+    """Vertically oriented isosceles triangle with a mirror-symmetric mesh."""
+
+    def init_geometry(self):
+        self.set_properties("vertical_isosceles_triangle")
+        self.set_required_parameters(["base_width", "peak_height"], num_req_mats=1)
+        self.set_allowed_parameters(["lc_bkg", "lc_refine_1", "lc_refine_2"], num_allowed_mats=2)
+        self.set_parameter_help({
+            "base_width": "length of the horizontal triangle base",
+            "peak_height": "height of the triangle above its base",
+            "material_bkg": "background material",
+            "material_a": "material of triangular core",
+        })
+
+    def apply_parameters(self):
+        return [sub for sub in super().apply_parameters() if sub[2] != "peak_xoff"]
+
+    def check_dimensions(self):
+        width = self.get_param("base_width")
+        height = self.get_param("peak_height")
+        domain_x = self.get_param("domain_x")
+        domain_y = self.get_param("domain_y")
+        if not (0 < width < domain_x and 0 < height < domain_y):
+            return False, "The triangle width and height must be positive and smaller than the domain."
+        return True, ""
+
+    def _peak_xoff(self):
+        return self.get_param("base_width") / 2

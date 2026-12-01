@@ -3,6 +3,7 @@
 from .basic import Circular as Circular
 from .basic import Rectangular as Rectangular
 from .basic import Triangular as Triangular
+from .basic import VerticalIsoscelesTriangle as VerticalIsoscelesTriangle
 from .onion import (
     CircOnion as CircOnion,
 )

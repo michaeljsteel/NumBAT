@@ -52,10 +52,13 @@ class Structure:
             domain_y  (float):
                 The vertical period of the unit cell in nanometers. If None, domain_y = domain_x.
 
-            translation (pair of float):
-                Translation of the geometry in nanometers. The default is
-                ``(0, 0)``; positive values move the geometry in the
-                corresponding positive coordinate direction.
+            xy_translation (pair of float):
+                Translation of the geometry in nanometers.
+
+            x_translation, y_translation (float):
+                Individual translation components in nanometers. These may be
+                combined with each other, but not with ``xy_translation``.
+                All components default to zero.
 
             inc_shape  (str):
                 Shape of inclusions that have template mesh, currently:
@@ -100,7 +103,21 @@ class Structure:
             reporting.report_and_exit('Must provide an inc_shape argument to make_structure()')
 
         self.all_params = copy.deepcopy(kwargs)
-        translation = self.all_params.pop('translation', (0, 0))
+        if 'translation' in self.all_params:
+            raise ValueError("translation has been replaced by xy_translation, x_translation and y_translation.")
+        self._translation_options = frozenset(
+            name for name in ('xy_translation', 'x_translation', 'y_translation')
+            if name in self.all_params
+        )
+        if 'xy_translation' in self._translation_options and len(self._translation_options) > 1:
+            raise ValueError("xy_translation cannot be combined with x_translation or y_translation.")
+        if 'xy_translation' in self._translation_options:
+            translation = self.all_params.pop('xy_translation')
+        else:
+            translation = (
+                self.all_params.pop('x_translation', 0),
+                self.all_params.pop('y_translation', 0),
+            )
         if (
             not isinstance(translation, (Sequence, np.ndarray))
             or isinstance(translation, (str, bytes))
@@ -204,6 +221,11 @@ class Structure:
         wg_cls = mshtemplates.get_waveguide_template_class(self.inc_shape)
         wg_geom = wg_cls(self.all_params, self.d_materials)
         wg_geom.init_geometry()   # run the user code to set up the geometry
+        if (
+            wg_geom._shape_name == 'vertical_isosceles_triangle'
+            and self._translation_options.intersection({'xy_translation', 'x_translation'})
+        ):
+            raise ValueError("vertical_isosceles_triangle accepts only y_translation.")
 
         # This is number of distinct materials == element types materials declared by the template
         n_mats_em = wg_geom._num_materials

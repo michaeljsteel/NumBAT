@@ -34,11 +34,13 @@ Structure coordinate shifts
 ---------------------------
 
 ``set_xyshift_em`` and ``set_xyshift_ac`` have been removed. Specify a single
-``translation=(x, y)`` in nanometres when creating the structure instead.
+``xy_translation=(x, y)`` in nanometres when creating the structure instead.
 This moves the mesh and wireframe together, with positive values moving in
 the positive coordinate direction. EM and AC calculations share this origin;
 separate old plotting offsets cannot in general be converted automatically.
 Review the original geometry and cut coordinates when migrating a script.
+The former ``translation=(x, y)`` argument is replaced by ``xy_translation``;
+alternatively use ``x_translation`` and/or ``y_translation``.
 
 Custom waveguide ``draw_mpl_frame`` overrides now receive a third
 ``delta_xy`` argument in micrometres. Apply it to the outline coordinates
