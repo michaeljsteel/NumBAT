@@ -16,7 +16,7 @@
 
 """User-defined simulation geometry base class."""
 
-from numbat.reporting import OutputLevel, nbprint
+from numbat.reporting import OutputLevel, nbprint, NumbatValueError
 
 import os
 import uuid
@@ -126,7 +126,8 @@ class UserGeometryBase():
 
         dims_ok, msg = self.check_dimensions()
 
-        if not dims_ok: reporting.report_and_exit(f'There is a problem with the waveguide structure:\n{msg}')
+        if not dims_ok:
+            raise NumbatValueError(f'There is a problem with the waveguide structure:\n{msg}')
 
     def get_param(self, k, dflt=None):
         return self._d_params.get(k, dflt)

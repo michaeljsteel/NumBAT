@@ -307,7 +307,7 @@ def test_rounded_wedge_is_registered_and_substitutes_its_parameters():
 
 
 def test_rounded_wedge_rejects_corner_transitions_that_meet_on_axis():
-    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_corner=70)
+    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_corner=40)
     geometry = RoundedWedge(invalid_parameters, {})
 
     dimensions_ok, message = geometry.check_dimensions()
@@ -317,7 +317,7 @@ def test_rounded_wedge_rejects_corner_transitions_that_meet_on_axis():
 
 
 def test_rounded_wedge_rejects_tip_overlapping_corner_transition():
-    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_tip=80, rad_corner=60)
+    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_tip=80, rad_corner=30)
     geometry = RoundedWedge(invalid_parameters, {})
 
     dimensions_ok, message = geometry.check_dimensions()
@@ -327,13 +327,27 @@ def test_rounded_wedge_rejects_tip_overlapping_corner_transition():
 
 
 def test_rounded_wedge_rejects_wedge_not_inside_fibre():
-    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_wg=100, bowlen_l=100)
+    invalid_parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_wg=40, bowlen_l=100)
     geometry = RoundedWedge(invalid_parameters, {})
 
     dimensions_ok, message = geometry.check_dimensions()
 
     assert not dimensions_ok
     assert "waveguide radius" in message
+
+
+def test_rounded_wedge_length_is_full_virtual_height():
+    parameters = dict(ROUNDED_WEDGE_PARAMETERS, rad_tip=1e-8, rad_wg=60)
+    geometry = RoundedWedge(parameters, {})
+    figure, axes = plt.subplots()
+    try:
+        geometry.draw_mpl_frame(axes, {"edgecolor": "black", "linewidth": 1})
+        outline = axes.lines[0].get_xydata()
+        height = outline[:, 1].max() - outline[:, 1].min()
+        assert np.isclose(height, parameters["bowlen_l"] / 1000, atol=1e-9)
+        assert geometry.check_dimensions() == (True, "")
+    finally:
+        plt.close(figure)
 
 
 def test_rounded_wedge_draws_single_symmetric_outline():
@@ -344,8 +358,9 @@ def test_rounded_wedge_draws_single_symmetric_outline():
         assert len(axes.lines) == 1
         outline = axes.lines[0].get_xydata()
         assert np.isclose(outline[:, 0].min(), -outline[:, 0].max())
-        assert np.isclose(outline[:, 1].min(), -ROUNDED_WEDGE_PARAMETERS["bowlen_l"] / 1000, atol=1e-3)
-        apex_y = ROUNDED_WEDGE_PARAMETERS["bowlen_l"] - ROUNDED_WEDGE_PARAMETERS["rad_tip"] * (
+        base_radius = ROUNDED_WEDGE_PARAMETERS["bowlen_l"] / 2
+        assert np.isclose(outline[:, 1].min(), -base_radius / 1000, atol=1e-3)
+        apex_y = base_radius - ROUNDED_WEDGE_PARAMETERS["rad_tip"] * (
             1 / np.sin(ROUNDED_WEDGE_PARAMETERS["alpha_tip"]) - 1
         )
         assert np.isclose(outline[:, 1].max(), apex_y / 1000, atol=1e-4)

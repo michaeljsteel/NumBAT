@@ -15,7 +15,7 @@ lc_refine_2 = lc_bkg/2;
 
 scale = 1/dx_in_nm;
 outer_radius = rad_wg * scale;
-wedge_radius = bowlen_l * scale;
+wedge_radius = bowlen_l * scale / 2;
 tip_radius = rad_tip * scale;
 corner_radius = rad_corner * scale;
 

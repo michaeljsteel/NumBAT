@@ -97,10 +97,12 @@ class _RoundedWedgeGeometry:
 def _make_rounded_wedge_geometry(rad_tip, alpha_tip, bowlen_l, rad_corner):
     """Return the tangent construction for the right side of the rounded wedge.
 
-    The sides of the wedge meet at a sharp virtual tip on the circle of radius bowlen_l.
+    bowlen_l is the full height from the bottom of the base arc to the sharp virtual tip,
+    so the base arc and virtual tip lie on a circle of radius bowlen_l / 2.
     The actual tip is rounded with radius rad_tip, lying just inside that point.
     """
-    tip_center_y = bowlen_l - rad_tip / np.sin(alpha_tip)
+    base_radius = bowlen_l / 2
+    tip_center_y = base_radius - rad_tip / np.sin(alpha_tip)
     tip_tangent_x = rad_tip * np.cos(alpha_tip)
     tip_tangent_y = tip_center_y + rad_tip * np.sin(alpha_tip)
 
@@ -109,16 +111,16 @@ def _make_rounded_wedge_geometry(rad_tip, alpha_tip, bowlen_l, rad_corner):
     inner_normal_x = -np.cos(alpha_tip)
     inner_normal_y = -np.sin(alpha_tip)
     side_distance = _corner_side_distance(
-        0.0, bowlen_l, side_x, side_y, inner_normal_x, inner_normal_y, rad_corner, bowlen_l
+        0.0, base_radius, side_x, side_y, inner_normal_x, inner_normal_y, rad_corner, base_radius
     )
     if side_distance is None:
         return None
 
     corner_center_x = rad_corner * inner_normal_x + side_distance * side_x
-    corner_center_y = bowlen_l + rad_corner * inner_normal_y + side_distance * side_y
+    corner_center_y = base_radius + rad_corner * inner_normal_y + side_distance * side_y
     side_end_x = corner_center_x - rad_corner * inner_normal_x
     side_end_y = corner_center_y - rad_corner * inner_normal_y
-    outer_scale = bowlen_l / np.hypot(corner_center_x, corner_center_y)
+    outer_scale = base_radius / np.hypot(corner_center_x, corner_center_y)
 
     return _RoundedWedgeGeometry(
         tip_center_y=tip_center_y,
@@ -146,11 +148,12 @@ def _rounded_wedge_shape_problems(rad_tip, alpha_tip, bowlen_l, rad_corner):
     if rad_corner <= 0:
         return "Corner radius (rad_corner) must be positive.\n"
 
-    corner_limit = 2 * bowlen_l * np.sin(alpha_tip) / (1 + np.sin(alpha_tip))
+    base_radius = bowlen_l / 2
+    corner_limit = 2 * base_radius * np.sin(alpha_tip) / (1 + np.sin(alpha_tip))
     if rad_corner >= corner_limit:
         return (
             "Corner radius (rad_corner) must be less than "
-            "2 * bowlen_l * sin(alpha_tip) / (1 + sin(alpha_tip)) so that the corner "
+            "bowlen_l * sin(alpha_tip) / (1 + sin(alpha_tip)) so that the corner "
             "transitions do not meet on the vertical axis.\n"
             f"For the current parameters, rad_corner < {corner_limit:.3f} is required.\n"
         )
@@ -404,7 +407,7 @@ class RoundedWedge(UserGeometryBase):
                 "rad_tip": "radius of curvature at the tip of the wedge",
                 "rad_wg": "radius of the whole waveguide",
                 "alpha_tip": "half-angle of the tip of the wedge, measured from the vertical axis",
-                "bowlen_l": "distance from the centre of the waveguide to the sharp (unrounded) tip of the wedge, which is also the radius of its base",
+                "bowlen_l": "distance from the bottom of the wedge's base arc to the sharp (unrounded) tip",
                 "rad_corner": "radius of curvature where the sides of the wedge meet its base",
                 "material_a": "material of the wedge",
                 "lc_bkg": "mesh spacing on outer boundary",
@@ -445,8 +448,8 @@ class RoundedWedge(UserGeometryBase):
             msg += f"Outer cylinder has total diameter={diam_outer} exceeding the domain width (domain_x)={dom_x}.\n"
         if diam_outer >= dom_y:
             msg += f"Outer cylinder has total diameter={diam_outer} exceeding the domain width (domain_y)={dom_y}.\n"
-        if rad_wg <= bowlen_l:
-            msg += "Wedge length (bowlen_l) must be less than the waveguide radius (rad_wg).\n"
+        if rad_wg <= bowlen_l / 2:
+            msg += "Wedge base radius (bowlen_l / 2) must be less than the waveguide radius (rad_wg).\n"
         msg += _rounded_wedge_shape_problems(rad_tip, alpha_tip, bowlen_l, rad_corner)
 
         dims_ok = not len(msg)
