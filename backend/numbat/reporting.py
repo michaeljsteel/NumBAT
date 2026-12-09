@@ -19,6 +19,14 @@ import datetime
 from numtools.output import OutputLevel, Verbosity, get_verbosity, nbprint, set_verbosity
 
 
+class NumbatError(Exception):
+    """Base class for exceptions in NumBAT."""
+    pass
+
+class NumbatValueError(NumbatError):
+    """Exception raised for errors in the input values."""
+    pass
+
 def report(msg):
     nbprint(f"Warning: {msg}", file=sys.stderr, level=OutputLevel.ALWAYS)
 
